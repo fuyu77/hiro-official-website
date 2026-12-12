@@ -30,60 +30,37 @@ export async function GET(
     .replace(/　(?=〜)/g, '\n');
   const length = Array.from(heading).length;
   const fontSize =
-    length <= 12 ? 80 : length <= 28 ? 68 : length <= 45 ? 58 : 48;
+    length <= 12 ? 84 : length <= 28 ? 68 : length <= 45 ? 58 : 48;
 
   return new ImageResponse(
     <div
+      lang="ja"
       style={{
         display: 'flex',
         flexDirection: 'column',
         width: '100%',
         height: '100%',
-        backgroundColor: '#fafaf3',
-        color: '#163f37',
-        padding: '60px 86px',
+        backgroundColor: '#e1f1e6',
+        color: '#13251c',
+        padding: '0 80px 52px',
         fontFamily: 'Zen Old Mincho',
       }}
     >
-      <svg
-        width="1200"
-        height="630"
-        viewBox="0 0 1200 630"
-        style={{ position: 'absolute', left: 0, top: 0 }}
-        aria-hidden="true"
-      >
-        <path fill="#d5f0da" d="M690 630 Q1070 600 1200 230 V630Z" />
-        <path fill="#a9e0c4" d="M850 630 Q1050 480 1200 485 V630Z" />
-        <path
-          fill="none"
-          stroke="#399770"
-          strokeWidth="2"
-          d="M730 630 Q1010 435 1200 445"
-        />
-        <path fill="#318464" d="M86 0h38v103l-19-14-19 14Z" />
-      </svg>
       <div
         style={{
           display: 'flex',
+          flex: 1,
           alignItems: 'center',
-          justifyContent: 'space-between',
-          color: '#318464',
-          fontSize: 28,
-          letterSpacing: 4,
-          paddingLeft: 62,
+          justifyContent: 'center',
         }}
       >
-        <span>BLOG</span>
-        <span>{date.slice(0, 10).replaceAll('-', '.')}</span>
-      </div>
-      <div style={{ display: 'flex', flex: 1, alignItems: 'center' }}>
         <div
-          lang="ja"
           style={{
             fontSize,
-            lineHeight: 1.45,
-            lineClamp: 4,
+            lineHeight: 1.55,
+            textAlign: 'center',
             whiteSpace: 'pre-wrap',
+            lineClamp: 4,
           }}
         >
           {heading}
@@ -93,19 +70,15 @@ export async function GET(
         style={{
           display: 'flex',
           alignItems: 'center',
-          fontSize: 38,
-          letterSpacing: 5,
+          justifyContent: 'space-between',
+          borderTop: '1px solid #526b5c',
+          paddingTop: 23,
+          fontSize: 30,
+          letterSpacing: 2,
         }}
       >
-        <div
-          style={{
-            width: 60,
-            height: 2,
-            backgroundColor: '#318464',
-            marginRight: 24,
-          }}
-        />
-        榊原紘
+        <span>榊原紘のブログ</span>
+        <span>{date.slice(0, 10).replaceAll('-', '.')}</span>
       </div>
     </div>,
     {
