@@ -5,4 +5,4 @@ interface SiteResponse {
   contact: string;
 }
 
-export const getSiteData = () => fetchMicroCms<SiteResponse>('profile', 1);
+export const getSiteData = () => fetchMicroCms<SiteResponse>('pages', 1);

@@ -9,5 +9,5 @@ it('統合先からProfileとContactの本文を取得する', async () => {
   vi.mocked(fetchMicroCms).mockResolvedValueOnce(site);
 
   await expect(getSiteData()).resolves.toEqual(site);
-  expect(fetchMicroCms).toHaveBeenCalledWith('profile', 1);
+  expect(fetchMicroCms).toHaveBeenCalledWith('pages', 1);
 });
