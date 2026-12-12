@@ -196,7 +196,10 @@
 .auto {
   border-radius: 0 0.875rem 0.875rem 0;
 }
-.speed:focus-within,
+.speed:where(:has(select:focus-visible)) span {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
 .auto:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
