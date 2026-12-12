@@ -8,6 +8,7 @@ const pages = ['Profile', 'News', 'Blog', 'Podcast', 'Contact'];
 
 export default function SiteHeader({ activeTab }: { activeTab: string }) {
   const [open, setOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -18,12 +19,26 @@ export default function SiteHeader({ activeTab }: { activeTab: string }) {
         toggle.current?.focus();
       }
     };
+    const closeOutside = (event: Event) => {
+      if (
+        event.target instanceof Node &&
+        !header.current?.contains(event.target)
+      ) {
+        setOpen(false);
+      }
+    };
     document.addEventListener('keydown', closeOnEscape);
-    return () => document.removeEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+    };
   }, [open]);
 
   return (
-    <header className={styles.header}>
+    <header ref={header} className={styles.header}>
       <div className={styles.bar}>
         <Link href="/" onClick={() => setOpen(false)}>
           Hiro&apos;s Official Website

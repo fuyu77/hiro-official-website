@@ -14,3 +14,11 @@ it('メニューからPodcastを選べ、Escapeで閉じられる', () => {
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
   expect(toggle).toHaveFocus();
 });
+
+it('メニューの外を押しても閉じられる', () => {
+  render(<SiteHeader activeTab="News" />);
+  const toggle = screen.getByRole('button', { name: 'メニューを開く' });
+  fireEvent.click(toggle);
+  fireEvent.pointerDown(document.body);
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
