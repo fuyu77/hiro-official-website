@@ -13,7 +13,7 @@ export async function generateMetadata() {
     title: 'Podcast｜榊原紘のプレゼン',
     description:
       '榊原紘が、日々の気になることを語るポッドキャスト「榊原紘のプレゼン」。これまでの配信をまとめて聴けます。',
-    image: artwork,
+    image: artwork ? '/podcast/ogp' : undefined,
   });
 }
 
