@@ -109,6 +109,18 @@ describe('Podcast', () => {
     expect(button('ゴーレムを再生')).toBeInTheDocument();
   });
 
+  it('再生速度を変えても連続再生の設定は維持される', () => {
+    const { player } = setup();
+    const speed = screen.getByRole('combobox', { name: '再生速度' });
+    const continuous = button('連続再生');
+    fireEvent.change(speed, { target: { value: '1.25' } });
+    expect(player.playbackRate).toBe(1.25);
+    expect(continuous).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(continuous);
+    expect(continuous).toHaveAttribute('aria-pressed', 'false');
+    expect(speed).toHaveValue('1.25');
+  });
+
   it('連続再生をオフにすると自動で次の回へ移らない', () => {
     const { player, play } = setup();
     fireEvent.click(button('連続再生'));

@@ -52,6 +52,9 @@ function Progress({
         max={duration}
         value={position}
         step="0.1"
+        style={{
+          backgroundSize: `${duration ? (position / duration) * 100 : 0}% 4px, 100% 4px`,
+        }}
         aria-valuetext={clock(position)}
         onChange={(event) => {
           const player = audio.current;
@@ -169,21 +172,6 @@ export default function PodcastClient({
                   key={selected.appleUrl}
                 />
                 <div className={styles.controls}>
-                  <select
-                    aria-label="再生速度"
-                    value={speed}
-                    onChange={(event) => {
-                      const value = Number(event.target.value);
-                      setSpeed(value);
-                      if (audio.current) audio.current.playbackRate = value;
-                    }}
-                  >
-                    {[0.75, 1, 1.25, 1.5, 2].map((rate) => (
-                      <option value={rate} key={rate}>
-                        {rate}×
-                      </option>
-                    ))}
-                  </select>
                   <button
                     type="button"
                     aria-label="前の回"
@@ -224,14 +212,48 @@ export default function PodcastClient({
                       <path d="M17 4h3v16h-3zM4 4v16l12-8z" />
                     </svg>
                   </button>
+                </div>
+                <div className={styles.settings}>
+                  <label className={styles.speed}>
+                    再生速度
+                    <span aria-hidden="true">
+                      {speed}×
+                      <svg
+                        aria-hidden="true"
+                        width="12"
+                        height="12"
+                        viewBox="0 0 12 12"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                      >
+                        <path d="M2 4l4 4 4-4" />
+                      </svg>
+                    </span>
+                    <select
+                      aria-label="再生速度"
+                      value={speed}
+                      onChange={(event) => {
+                        const value = Number(event.target.value);
+                        setSpeed(value);
+                        if (audio.current) audio.current.playbackRate = value;
+                      }}
+                    >
+                      {[0.75, 1, 1.25, 1.5, 2].map((rate) => (
+                        <option value={rate} key={rate}>
+                          {rate}×
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                   <button
                     type="button"
                     className={styles.auto}
-                    aria-label="連続再生"
                     aria-pressed={continuous}
                     onClick={() => setContinuous(!continuous)}
                   >
-                    連続{continuous ? ' ON' : ' OFF'}
+                    連続再生
+                    <span aria-hidden="true" />
                   </button>
                 </div>
               </>

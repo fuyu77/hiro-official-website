@@ -3,8 +3,13 @@
   margin: 2rem auto 4rem;
 }
 .feature {
-  background: color-mix(in srgb, var(--accent-color) 23%, transparent);
-  padding: clamp(1rem, 4vw, 2rem);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--accent-color) 30%, var(--bulma-scheme-main)),
+    color-mix(in srgb, var(--accent-color) 13%, var(--bulma-scheme-main))
+  );
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  padding: clamp(1rem, 5vw, 2rem) clamp(1rem, 5vw, 2rem) 0.9rem;
   border-radius: 1.25rem;
   --ink: #186547;
 }
@@ -34,7 +39,8 @@
   gap: 1.2rem;
 }
 .show img {
-  border-radius: 0.65rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 9%);
 }
 .feature h1 {
   font: 600 clamp(1.25rem, 5vw, 1.85rem) / 1.45 serif;
@@ -42,26 +48,54 @@
   margin-top: 0.25rem;
 }
 .current {
-  margin: 1.4rem 0 0.65rem;
+  margin: 1.4rem 0 0;
 }
 .current h2 {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
+  margin-top: 0.15rem;
+  overflow-wrap: anywhere;
   font-weight: 600;
   line-height: 1.5;
 }
 .progress {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  font-size: 0.8rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.progress span {
+  grid-row: 2;
+}
+.progress :where(span:last-child) {
+  text-align: right;
 }
 .progress input {
-  flex: 1;
-  min-width: 0;
-  height: 2rem;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  appearance: none;
+  margin: 0;
+  width: 100%;
+  height: 2.25rem;
   cursor: pointer;
-  accent-color: var(--ink);
+  --track: color-mix(in srgb, var(--ink) 18%, transparent);
+  background:
+    linear-gradient(var(--ink), var(--ink)) left center no-repeat,
+    linear-gradient(var(--track), var(--track)) center no-repeat;
+}
+.progress input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.progress input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
 }
 .list button,
 .list a {
@@ -77,11 +111,11 @@
   border-bottom: 1px solid var(--bulma-border);
 }
 .controls {
-  display: grid;
-  grid-template-columns: 1fr 44px 64px 44px 1fr;
-  justify-items: center;
+  display: flex;
+  justify-content: center;
   align-items: center;
-  margin: 0.6rem 0 1.25rem;
+  gap: clamp(1.25rem, 6vw, 2rem);
+  margin: -0.4rem 0 1.25rem;
 }
 .controls button {
   color: var(--ink);
@@ -98,37 +132,101 @@
   filter: brightness(0.85);
 }
 .controls .play {
-  width: 56px;
-  height: 56px;
+  width: 60px;
+  height: 60px;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 16%, transparent);
   border-radius: 50%;
   color: var(--bulma-scheme-main);
   background: var(--ink);
 }
-.controls select,
-.controls .auto {
-  background: transparent;
-  min-height: 36px;
-  height: auto;
-  width: auto;
-  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+.settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 24rem;
+  margin: 0 auto;
+  background: color-mix(in srgb, var(--bulma-scheme-main) 65%, transparent);
+  border-radius: 0.875rem;
+}
+.speed,
+.auto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.3rem, 2vw, 0.8rem);
+  min-height: 3rem;
   color: inherit;
   font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 500;
+  font-size: 0.8125rem;
+  white-space: nowrap;
   cursor: pointer;
-  border-radius: 2rem;
-  padding: 0.35rem 0.65rem;
 }
-.controls select {
-  justify-self: start;
+.speed {
+  position: relative;
+  border-radius: 0.875rem 0 0 0.875rem;
 }
-.controls .auto {
-  justify-self: end;
+.speed::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 1px;
+  height: 1.25rem;
+  background: var(--bulma-border);
 }
-.controls .auto[aria-pressed="true"] {
+.speed span {
+  display: grid;
+  grid-template-columns: 1fr 12px;
+  align-items: center;
+  text-align: center;
+  gap: 0.25rem;
+  width: 3.75rem;
   color: var(--ink);
-  border-color: transparent;
-  background: color-mix(in srgb, var(--accent-color) 55%, transparent);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.speed select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.auto {
+  border-radius: 0 0.875rem 0.875rem 0;
+}
+.speed:focus-within,
+.auto:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.auto span {
+  display: flex;
+  align-items: center;
+  width: 36px;
+  height: 21px;
+  border-radius: 12px;
+  background: #77837f;
+}
+.auto span::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  margin-left: 3px;
+  background: white;
+  border-radius: 50%;
+}
+.auto[aria-pressed="true"] span {
+  background: #197752;
+}
+.auto[aria-pressed="true"] span::before {
+  transform: translateX(15px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auto span::before {
+    transition: transform 0.15s ease;
+  }
 }
 .feature p {
   white-space: pre-wrap;
@@ -136,9 +234,10 @@
   margin-top: 1rem;
 }
 .links {
-  margin-top: 1rem;
+  justify-content: center;
+  margin-top: 0.9rem;
   gap: 1.5rem;
-  font-size: 0.9rem;
+  font-size: 0.8125rem;
 }
 .links a {
   color: inherit;
@@ -182,15 +281,15 @@
 }
 @media (max-width: 480px) {
   .page {
-    width: calc(100% - 1rem);
+    width: calc(100% - 1.5rem);
     margin-top: 1rem;
   }
   .show {
     gap: 0.75rem;
   }
   .show img {
-    width: 58px;
-    height: 58px;
+    width: clamp(60px, 18vw, 76px);
+    height: auto;
   }
   .tools {
     padding: 0 0.5rem;
@@ -212,16 +311,17 @@
     grid-column: 2;
     grid-row: 1;
   }
-  .controls .auto,
-  .controls select {
+}
+@media (max-width: 360px) {
+  .speed,
+  .auto {
     font-size: 0.75rem;
-    padding: 0.25rem 0.4rem;
+    gap: 0.125rem;
   }
-  .controls {
-    grid-template-columns: 1fr 38px 54px 38px 1fr;
+  .auto {
+    gap: 0.5rem;
   }
-  .controls .play {
-    height: 50px;
-    width: 50px;
+  .feature h1 {
+    font-size: 1.125rem;
   }
 }
