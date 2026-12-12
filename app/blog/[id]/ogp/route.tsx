@@ -40,7 +40,7 @@ export async function GET(
         flexDirection: 'column',
         width: '100%',
         height: '100%',
-        backgroundColor: '#e4f2e9',
+        backgroundColor: '#e8faee',
         color: '#13251c',
         padding: '0 80px 52px',
         fontFamily: 'Zen Old Mincho',
