@@ -1,47 +1,62 @@
-import { ogImage } from '../../../lib/og-image';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { ImageResponse } from 'next/og';
 import { getPodcast } from '../../../lib/podcast-audio';
 
 export const dynamic = 'force-static';
 export const revalidate = 300;
 
+const font = readFile(
+  join(
+    process.cwd(),
+    'node_modules/@fontsource/anton/files/anton-latin-400-normal.woff',
+  ),
+);
+
 export async function GET() {
   const { artwork } = await getPodcast();
-  return ogImage(
-    <div style={{ display: 'flex', flex: 1, alignItems: 'center', gap: 78 }}>
+  return new ImageResponse(
+    <div
+      style={{
+        display: 'flex',
+        width: '100%',
+        height: '100%',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: '0 45px',
+        backgroundColor: '#ffff01',
+        color: 'black',
+        fontFamily: 'Anton',
+      }}
+    >
       {artwork && (
         // biome-ignore lint/performance/noImgElement: ImageResponse内でRSSの番組画像を描画する
         <img
           src={artwork}
           alt=""
-          width={462}
-          height={462}
+          width={540}
+          height={540}
           style={{ objectFit: 'contain' }}
         />
       )}
-      <div style={{ display: 'flex', flexDirection: 'column' }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            fontSize: 28,
-            letterSpacing: 5,
-            color: '#318464',
-            marginBottom: 36,
-          }}
-        >
-          <div
-            style={{
-              width: 60,
-              height: 2,
-              backgroundColor: '#318464',
-              marginRight: 24,
-            }}
-          />
-          PODCAST
-        </div>
-        <div style={{ fontSize: 92, lineHeight: 1.3 }}>榊原紘の</div>
-        <div style={{ fontSize: 92, lineHeight: 1.3 }}>プレゼン</div>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          lineHeight: 1,
+          width: 500,
+          paddingBottom: 15,
+          height: 540,
+          borderTop: '4px solid black',
+          borderBottom: '4px solid black',
+        }}
+      >
+        <span style={{ fontSize: 313 }}>POD</span>
+        <span style={{ fontSize: 243 }}>CAST</span>
       </div>
     </div>,
+    { width: 1200, height: 630, fonts: [{ name: 'Anton', data: await font }] },
   );
 }
