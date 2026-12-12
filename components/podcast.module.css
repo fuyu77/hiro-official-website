@@ -6,7 +6,12 @@
   background: color-mix(in srgb, var(--accent-color) 23%, transparent);
   padding: clamp(1rem, 4vw, 2rem);
   border-radius: 1.25rem;
-  scroll-margin-top: 1rem;
+  --ink: #186547;
+}
+@media (prefers-color-scheme: dark) {
+  .feature {
+    --ink: #94e4c3;
+  }
 }
 .label,
 .links,
@@ -17,23 +22,113 @@
   gap: 0.75rem;
 }
 .label {
-  color: var(--header-color);
+  color: var(--ink);
   font-weight: 700;
   font-size: 0.8rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
+.show {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+.show img {
+  border-radius: 0.65rem;
+}
 .feature h1 {
-  font: 600 clamp(1.4rem, 5vw, 1.9rem) / 1.5 serif;
+  font: 600 clamp(1.25rem, 5vw, 1.85rem) / 1.45 serif;
   letter-spacing: 0.04em;
+  margin-top: 0.25rem;
+}
+.current {
+  margin: 1.4rem 0 0.65rem;
+}
+.current h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.progress input {
+  flex: 1;
+  min-width: 0;
+  height: 2rem;
+  cursor: pointer;
+  accent-color: var(--ink);
+}
+.list button,
+.list a {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem 0.75rem;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  border-bottom: 1px solid var(--bulma-border);
+}
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 44px 64px 44px 1fr;
+  justify-items: center;
+  align-items: center;
   margin: 0.6rem 0 1.25rem;
 }
-.feature iframe {
-  display: block;
-  width: 100%;
-  height: 175px;
-  border: none;
-  border-radius: 12px;
+.controls button {
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.controls button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.controls button:hover {
+  filter: brightness(0.85);
+}
+.controls .play {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: var(--bulma-scheme-main);
+  background: var(--ink);
+}
+.controls select,
+.controls .auto {
+  background: transparent;
+  min-height: 36px;
+  height: auto;
+  width: auto;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 2rem;
+  padding: 0.35rem 0.65rem;
+}
+.controls select {
+  justify-self: start;
+}
+.controls .auto {
+  justify-self: end;
+}
+.controls .auto[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: transparent;
+  background: color-mix(in srgb, var(--accent-color) 55%, transparent);
 }
 .feature p {
   white-space: pre-wrap;
@@ -67,46 +162,66 @@
   border-radius: 2rem;
   width: 11rem;
 }
-.page button {
-  display: grid;
-  align-items: center;
-  grid-template-columns: auto 1fr auto;
-  gap: 1.25rem;
-  width: 100%;
-  padding: 1rem 0.5rem;
-  text-align: left;
-  color: inherit;
-  font: inherit;
-  border-bottom: 1px solid var(--bulma-border);
-}
-.page time {
+.page time,
+.list small {
   font-size: 0.8rem;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
 }
-.page button svg {
+.list svg {
   color: var(--header-color);
+  width: 20px;
 }
-.page button:hover,
-.page button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--accent-color) 16%, transparent);
+.list button:hover,
+.list a:hover,
+.list button[aria-current] {
+  background: color-mix(in srgb, var(--accent-color) 20%, transparent);
+}
+.list button[aria-current] span {
+  font-weight: 600;
 }
 @media (max-width: 480px) {
   .page {
     width: calc(100% - 1rem);
     margin-top: 1rem;
   }
-  .feature {
-    padding: 1rem 0.5rem;
+  .show {
+    gap: 0.75rem;
+  }
+  .show img {
+    width: 58px;
+    height: 58px;
   }
   .tools {
     padding: 0 0.5rem;
   }
-  .page button {
-    grid-template-columns: 1fr auto;
-    gap: 0.3rem;
+  .list button,
+  .list a {
+    grid-template-columns: auto 1fr auto;
+    gap: 0.3rem 0.6rem;
   }
-  .page button svg {
-    grid-column: 2;
+  .list span {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+  .list svg {
+    grid-column: 3;
     grid-row: 1 / 3;
+  }
+  .list small {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .controls .auto,
+  .controls select {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.4rem;
+  }
+  .controls {
+    grid-template-columns: 1fr 38px 54px 38px 1fr;
+  }
+  .controls .play {
+    height: 50px;
+    width: 50px;
   }
 }

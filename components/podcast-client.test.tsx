@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   appleShow,
   isLegacyPodcast,
@@ -45,27 +45,88 @@ describe('Podcast', () => {
     ]);
   });
 
-  it('最新回を表示し、検索してプレイヤーを切り替える', () => {
-    render(<PodcastClient episodes={sortEpisodes([recent, first])} />);
-    expect(screen.getByTitle('「最新回」を聴く')).toHaveAttribute(
-      'src',
-      expect.stringContaining('?i=200'),
-    );
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function setup() {
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockImplementation(function (this: HTMLMediaElement) {
+        fireEvent.play(this);
+        return Promise.resolve();
+      });
+    const pause = vi
+      .spyOn(HTMLMediaElement.prototype, 'pause')
+      .mockImplementation(function (this: HTMLMediaElement) {
+        fireEvent.pause(this);
+      });
+    const episodes = sortEpisodes([recent, first]).map((episode) => ({
+      ...episode,
+      duration: 60,
+      artwork: undefined,
+      audioUrl: episode.appleUrl.replace(
+        'podcasts.apple.com',
+        'audio.example.com',
+      ),
+    }));
+    const { container } = render(<PodcastClient episodes={episodes} />);
+    const player = container.querySelector('audio');
+    if (!player) throw new Error('プレイヤーなし');
+    return { player, play, pause, episodes };
+  }
+
+  const button = (name: string) => screen.getByRole('button', { name });
+
+  it('検索結果を押すとすぐに再生し、一覧と上部のボタンは同じ音声を操作する', () => {
+    const { player, play, pause, episodes } = setup();
+    expect(play).not.toHaveBeenCalled();
     fireEvent.change(screen.getByRole('searchbox'), {
       target: { value: 'ゴーレム' },
     });
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-    const button = screen.getByRole('button', { name: /ゴーレム/ });
-    const player = screen.getByTitle('「最新回」を聴く').parentElement;
-    if (player) player.scrollIntoView = vi.fn();
-    fireEvent.click(button);
-    expect(screen.getByTitle('「ゴーレム」を聴く')).toHaveAttribute(
-      'src',
-      expect.stringContaining('?i=100'),
-    );
-    expect(
-      screen.getByRole('link', { name: /Apple Podcasts/ }),
-    ).toHaveAttribute('href', old.url);
+    fireEvent.click(button('ゴーレムを再生'));
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(player.src).toBe(episodes[1].audioUrl);
+    expect(button('一時停止')).toBeInTheDocument();
+    player.currentTime = 12;
+    fireEvent.click(button('ゴーレムを一時停止'));
+    expect(pause).toHaveBeenCalledOnce();
+    fireEvent.click(button('再生'));
+    expect(player.currentTime).toBe(12);
+    expect(button('ゴーレムを一時停止')).toBeInTheDocument();
+    fireEvent.click(button('一時停止'));
+    expect(button('ゴーレムを再生')).toBeInTheDocument();
+  });
+
+  it('終了時に次の回を再生し、最終回で停止する', () => {
+    const { player, play, episodes } = setup();
+    fireEvent.click(button('再生'));
+    fireEvent.ended(player);
+    expect(player.src).toBe(episodes[1].audioUrl);
+    expect(button('ゴーレムを一時停止')).toBeInTheDocument();
+    fireEvent.ended(player);
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(button('ゴーレムを再生')).toBeInTheDocument();
+  });
+
+  it('連続再生をオフにすると自動で次の回へ移らない', () => {
+    const { player, play } = setup();
+    fireEvent.click(button('連続再生'));
+    fireEvent.click(button('最新回を再生'));
+    fireEvent.ended(player);
+    expect(play).toHaveBeenCalledOnce();
+    expect(button('最新回を再生')).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('自動再生を拒否されたら手動で再生できるようにする', async () => {
+    const { play, player } = setup();
+    fireEvent.click(button('再生'));
+    play.mockRejectedValueOnce(new DOMException('blocked', 'NotAllowedError'));
+    fireEvent.ended(player);
+    expect(await screen.findByRole('alert')).toHaveTextContent('再生ボタン');
+    fireEvent.click(button('再生'));
+    expect(button('ゴーレムを一時停止')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('エピソード未登録なら番組へのリンクを表示する', () => {
