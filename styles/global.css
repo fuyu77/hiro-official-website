@@ -40,12 +40,12 @@ footer {
   color: var(--bulma-body-color);
 }
 
-.tabs.is-boxed a:hover {
-  background-color: var(--accent-color);
-}
-
 .tabs li.is-active a {
   color: var(--bulma-body-color);
+}
+
+.tabs.is-boxed a:hover {
+  background-color: var(--accent-color);
 }
 
 .tabs.is-boxed li.is-active a {
