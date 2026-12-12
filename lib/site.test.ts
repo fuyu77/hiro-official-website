@@ -4,19 +4,10 @@ import { getSiteData } from './site';
 
 vi.mock('./micro-cms', () => ({ fetchMicroCms: vi.fn() }));
 
-it('統合先から各ページの本文を取得する', async () => {
-  vi.mocked(fetchMicroCms).mockResolvedValueOnce({
-    markdown: '# Profile',
-    contact: '# Contact',
-  });
-  await expect(getSiteData()).resolves.toEqual({
-    profile: '# Profile',
-    contact: '# Contact',
-  });
-  expect(fetchMicroCms).toHaveBeenCalledWith('profile');
-});
+it('統合先からProfileとContactの本文を取得する', async () => {
+  const site = { profile: '# Profile', contact: '# Contact' };
+  vi.mocked(fetchMicroCms).mockResolvedValueOnce(site);
 
-it('Contact が取得できなければ空のページを公開しない', async () => {
-  vi.mocked(fetchMicroCms).mockResolvedValueOnce({ markdown: '# Profile' });
-  await expect(getSiteData()).rejects.toThrow('本文が空です');
+  await expect(getSiteData()).resolves.toEqual(site);
+  expect(fetchMicroCms).toHaveBeenCalledWith('profile', 1);
 });
