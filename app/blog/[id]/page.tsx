@@ -4,10 +4,12 @@ import BlogPostClient from '../../../components/blog-post-client';
 import Image from '../../../components/image';
 import InlineItem from '../../../components/inline-item';
 import InlineWrapper from '../../../components/inline-wrapper';
-import Layout, { siteTitle } from '../../../components/layout';
+import Layout from '../../../components/layout';
 import MdxContent from '../../../components/mdx-content';
 import Pdf from '../../../components/pdf';
 import { getAllPostIds, getPostData, type PostDetail } from '../../../lib/blog';
+import { postDescription } from '../../../lib/blog-description';
+import { pageMetadata } from '../../../lib/metadata';
 
 const getPostDataCached = cache(
   async (id: string): Promise<PostDetail> => getPostData(id),
@@ -33,17 +35,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const postData = await getPostDataCached(id);
-  const title = `${postData.title} - ${siteTitle}`;
-
-  return {
+  return pageMetadata({
+    path: `/blog/${id}`,
     title: postData.title,
-    openGraph: {
-      title,
-    },
-    twitter: {
-      title,
-    },
-  };
+    description: postDescription(postData),
+  });
 }
 
 export default async function BlogPostPage({
