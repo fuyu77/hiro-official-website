@@ -39,6 +39,7 @@ export async function generateMetadata({
     path: `/blog/${id}`,
     title: postData.title,
     description: postDescription(postData),
+    image: `/blog/${id}/ogp`,
   });
 }
 
