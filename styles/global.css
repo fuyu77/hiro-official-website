@@ -15,13 +15,6 @@
   }
 }
 
-footer {
-  background-color: var(--bulma-scheme-main);
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-}
-
 .hero {
   justify-content: start;
 }
@@ -38,18 +31,6 @@ footer {
   background-color: var(--accent-color);
   border-color: hsl(0deg, 0%, 86%);
   color: var(--bulma-body-color);
-}
-
-.tabs li.is-active a {
-  color: var(--bulma-body-color);
-}
-
-.tabs.is-boxed a:hover {
-  background-color: var(--accent-color);
-}
-
-.tabs.is-boxed li.is-active a {
-  background-color: var(--accent-color);
 }
 
 .content {
