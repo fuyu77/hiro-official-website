@@ -27,6 +27,21 @@
   color: var(--bulma-body-color);
 }
 
+@media screen and (max-width: 768px) {
+  .pagination,
+  .pagination-list {
+    justify-content: flex-start;
+  }
+
+  .pagination-list li {
+    flex: none;
+  }
+
+  .pagination-link {
+    min-width: 3.75rem;
+  }
+}
+
 .pagination-link.is-current {
   background-color: var(--accent-color);
   border-color: hsl(0deg, 0%, 86%);
