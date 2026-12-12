@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "@11ty/gray-matter": "^3.0.0",
-    "@fontsource/anton": "^5.3.1",
     "@fontsource/zen-old-mincho": "^5.3.2",
     "bulma": "^1.0.4",
     "date-fns": "^4.4.0",

@@ -9,7 +9,7 @@ export const revalidate = 300;
 const font = readFile(
   join(
     process.cwd(),
-    'node_modules/@fontsource/anton/files/anton-latin-400-normal.woff',
+    'node_modules/@fontsource/zen-old-mincho/files/zen-old-mincho-latin-400-normal.woff',
   ),
 );
 
@@ -22,11 +22,12 @@ export async function GET() {
         width: '100%',
         height: '100%',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '0 45px',
+        justifyContent: 'center',
+        gap: 64,
+        paddingRight: 18,
         backgroundColor: '#ffff01',
         color: 'black',
-        fontFamily: 'Anton',
+        fontFamily: 'Zen Old Mincho',
       }}
     >
       {artwork && (
@@ -39,24 +40,12 @@ export async function GET() {
           style={{ objectFit: 'contain' }}
         />
       )}
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          lineHeight: 1,
-          width: 500,
-          paddingBottom: 15,
-          height: 540,
-          borderTop: '4px solid black',
-          borderBottom: '4px solid black',
-        }}
-      >
-        <span style={{ fontSize: 313 }}>POD</span>
-        <span style={{ fontSize: 243 }}>CAST</span>
-      </div>
+      <span style={{ fontSize: 78, letterSpacing: 5 }}>PODCAST</span>
     </div>,
-    { width: 1200, height: 630, fonts: [{ name: 'Anton', data: await font }] },
+    {
+      width: 1200,
+      height: 630,
+      fonts: [{ name: 'Zen Old Mincho', data: await font }],
+    },
   );
 }
