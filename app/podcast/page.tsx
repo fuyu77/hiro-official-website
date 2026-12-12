@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import Layout from '../../components/layout';
 import PodcastClient from '../../components/podcast-client';
-import { fetchMicroCms } from '../../lib/micro-cms';
-import { type Episode, sortEpisodes } from '../../lib/podcast';
 import { getPodcastAudio } from '../../lib/podcast-audio';
 
 export const metadata: Metadata = {
@@ -14,10 +12,9 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function PodcastPage() {
-  const { contents } = await fetchMicroCms<{ contents: Episode[] }>('podcasts');
   return (
     <Layout activeTab="Podcast">
-      <PodcastClient episodes={await getPodcastAudio(sortEpisodes(contents))} />
+      <PodcastClient episodes={await getPodcastAudio()} />
     </Layout>
   );
 }

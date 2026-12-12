@@ -97,8 +97,7 @@
   border-radius: 50%;
   background: var(--ink);
 }
-.list button,
-.list a {
+.list button {
   display: grid;
   align-items: center;
   grid-template-columns: auto 1fr auto auto;
@@ -275,7 +274,6 @@
   width: 20px;
 }
 .list button:hover,
-.list a:hover,
 .list button[aria-current] {
   background: color-mix(in srgb, var(--accent-color) 20%, transparent);
 }
@@ -297,8 +295,7 @@
   .tools {
     padding: 0 0.5rem;
   }
-  .list button,
-  .list a {
+  .list button {
     grid-template-columns: auto 1fr auto;
     gap: 0.3rem 0.6rem;
   }

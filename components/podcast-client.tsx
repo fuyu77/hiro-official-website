@@ -75,8 +75,7 @@ export default function PodcastClient({
   episodes: AudioEpisode[];
 }) {
   const audio = useRef<HTMLAudioElement>(null);
-  const playable = episodes.filter((episode) => episode.audioUrl);
-  const [selected, setSelected] = useState(playable[0] ?? episodes[0]);
+  const [selected, setSelected] = useState(episodes[0]);
   const [playing, setPlaying] = useState(false);
   const [continuous, setContinuous] = useState(true);
   const [speed, setSpeed] = useState(1);
@@ -86,13 +85,13 @@ export default function PodcastClient({
   const matches = episodes.filter(({ title }) =>
     title.toLowerCase().includes(query.trim().toLowerCase()),
   );
-  const index = playable.indexOf(selected);
-  const next = playable[index + 1];
-  const previous = playable[index - 1];
+  const index = episodes.indexOf(selected);
+  const next = episodes[index + 1];
+  const previous = episodes[index - 1];
 
   async function play(episode: AudioEpisode) {
     const player = audio.current;
-    if (!player || !episode.audioUrl) return;
+    if (!player) return;
     setError('');
     if (episode !== selected) {
       setSelected(episode);
@@ -163,115 +162,104 @@ export default function PodcastClient({
                 if (continuous && next) void play(next);
               }}
             />
-            {selected.audioUrl ? (
-              <>
-                <Progress
-                  audio={audio}
-                  src={selected.audioUrl}
-                  duration={duration}
-                  key={selected.appleUrl}
-                />
-                <div className={styles.controls}>
-                  <button
-                    type="button"
-                    aria-label="前の回"
-                    disabled={!previous}
-                    onClick={() => void play(previous)}
+            <Progress
+              audio={audio}
+              src={selected.audioUrl}
+              duration={duration}
+              key={selected.id}
+            />
+            <div className={styles.controls}>
+              <button
+                type="button"
+                aria-label="前の回"
+                disabled={!previous}
+                onClick={() => void play(previous)}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M4 4h3v16H4zm16 0v16L8 12z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className={styles.play}
+                aria-label={playing ? '一時停止' : '再生'}
+                onClick={() => toggle(selected)}
+              >
+                <PlayIcon playing={playing} />
+              </button>
+              <button
+                type="button"
+                aria-label="次の回"
+                disabled={!next}
+                onClick={() => void play(next)}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M17 4h3v16h-3zM4 4v16l12-8z" />
+                </svg>
+              </button>
+            </div>
+            <div className={styles.settings}>
+              <label className={styles.speed}>
+                再生速度
+                <span aria-hidden="true">
+                  {speed}×
+                  <svg
+                    aria-hidden="true"
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
                   >
-                    <svg
-                      aria-hidden="true"
-                      width="22"
-                      height="22"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <path d="M4 4h3v16H4zm16 0v16L8 12z" />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.play}
-                    aria-label={playing ? '一時停止' : '再生'}
-                    onClick={() => toggle(selected)}
-                  >
-                    <PlayIcon playing={playing} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="次の回"
-                    disabled={!next}
-                    onClick={() => void play(next)}
-                  >
-                    <svg
-                      aria-hidden="true"
-                      width="22"
-                      height="22"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <path d="M17 4h3v16h-3zM4 4v16l12-8z" />
-                    </svg>
-                  </button>
-                </div>
-                <div className={styles.settings}>
-                  <label className={styles.speed}>
-                    再生速度
-                    <span aria-hidden="true">
-                      {speed}×
-                      <svg
-                        aria-hidden="true"
-                        width="12"
-                        height="12"
-                        viewBox="0 0 12 12"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                      >
-                        <path d="M2 4l4 4 4-4" />
-                      </svg>
-                    </span>
-                    <select
-                      aria-label="再生速度"
-                      value={speed}
-                      onChange={(event) => {
-                        const value = Number(event.target.value);
-                        setSpeed(value);
-                        if (audio.current) audio.current.playbackRate = value;
-                      }}
-                    >
-                      {[0.75, 1, 1.25, 1.5, 2].map((rate) => (
-                        <option value={rate} key={rate}>
-                          {rate}×
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button
-                    type="button"
-                    className={styles.auto}
-                    aria-pressed={continuous}
-                    onClick={() => setContinuous(!continuous)}
-                  >
-                    連続再生
-                    <span aria-hidden="true" />
-                  </button>
-                </div>
-              </>
-            ) : (
-              <p>この回はApple Podcastsで聴けます。</p>
-            )}
+                    <path d="M2 4l4 4 4-4" />
+                  </svg>
+                </span>
+                <select
+                  aria-label="再生速度"
+                  value={speed}
+                  onChange={(event) => {
+                    const value = Number(event.target.value);
+                    setSpeed(value);
+                    if (audio.current) audio.current.playbackRate = value;
+                  }}
+                >
+                  {[0.75, 1, 1.25, 1.5, 2].map((rate) => (
+                    <option value={rate} key={rate}>
+                      {rate}×
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                className={styles.auto}
+                aria-pressed={continuous}
+                onClick={() => setContinuous(!continuous)}
+              >
+                連続再生
+                <span aria-hidden="true" />
+              </button>
+            </div>
             {error && <p role="alert">{error}</p>}
-            {selected.description && <p>{selected.description}</p>}
           </>
         ) : (
           <p>次回の配信をお待ちください。</p>
         )}
         <div className={styles.links}>
-          <a
-            href={selected?.appleUrl ?? appleShow}
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a href={appleShow} target="_blank" rel="noreferrer">
             Apple Podcasts ↗
           </a>
           <a href={spotifyShow} target="_blank" rel="noreferrer">
@@ -296,26 +284,18 @@ export default function PodcastClient({
             {matches.map((episode) => {
               const active = episode === selected && playing;
               return (
-                <li key={episode.appleUrl}>
-                  {episode.audioUrl ? (
-                    <button
-                      type="button"
-                      aria-current={episode === selected ? 'true' : undefined}
-                      aria-label={`${episode.title}を${active ? '一時停止' : '再生'}`}
-                      onClick={() => toggle(episode)}
-                    >
-                      <FormattedDate dateString={episode.date} />
-                      <span>{episode.title}</span>
-                      <small>{clock(episode.duration)}</small>
-                      <PlayIcon playing={active} />
-                    </button>
-                  ) : (
-                    <a href={episode.appleUrl} target="_blank" rel="noreferrer">
-                      <FormattedDate dateString={episode.date} />
-                      <span>{episode.title}</span>
-                      <small>Apple Podcasts ↗</small>
-                    </a>
-                  )}
+                <li key={episode.id}>
+                  <button
+                    type="button"
+                    aria-current={episode === selected ? 'true' : undefined}
+                    aria-label={`${episode.title}を${active ? '一時停止' : '再生'}`}
+                    onClick={() => toggle(episode)}
+                  >
+                    <FormattedDate dateString={episode.date} />
+                    <span>{episode.title}</span>
+                    <small>{clock(episode.duration)}</small>
+                    <PlayIcon playing={active} />
+                  </button>
                 </li>
               );
             })}

@@ -1,11 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  appleShow,
-  isLegacyPodcast,
-  sortEpisodes,
-  spotifyShow,
-} from '../lib/podcast';
+import { appleShow, isLegacyPodcast, spotifyShow } from '../lib/podcast';
 import PodcastClient from './podcast-client';
 
 const old = {
@@ -14,13 +9,6 @@ const old = {
   date: '2026-09-27',
   url: `${appleShow}?i=100`,
 };
-const first = { title: 'ゴーレム', date: old.date, appleUrl: old.url };
-const recent = {
-  title: '最新回',
-  date: '2026-11-11T00:00:00.000Z',
-  appleUrl: `${appleShow}?i=200`,
-};
-
 describe('Podcast', () => {
   it('各回と固定リンクだけをNewsから分離し、番組開始の告知を残す', () => {
     expect(isLegacyPodcast(old)).toBe(true);
@@ -36,13 +24,6 @@ describe('Podcast', () => {
         url: 'https://podcasts.apple.com/jp/podcast/id123?i=100',
       }),
     ).toBe(false);
-  });
-
-  it('同じ回の重複を除いて新しい順に並べる', () => {
-    expect(sortEpisodes([first, recent, first]).map((e) => e.title)).toEqual([
-      '最新回',
-      'ゴーレム',
-    ]);
   });
 
   afterEach(() => {
@@ -61,14 +42,12 @@ describe('Podcast', () => {
       .mockImplementation(function (this: HTMLMediaElement) {
         fireEvent.pause(this);
       });
-    const episodes = sortEpisodes([recent, first]).map((episode) => ({
-      ...episode,
+    const episodes = ['最新回', 'ゴーレム'].map((title, index) => ({
+      id: String(index),
+      title,
+      date: old.date,
       duration: 60,
-      artwork: undefined,
-      audioUrl: episode.appleUrl.replace(
-        'podcasts.apple.com',
-        'audio.example.com',
-      ),
+      audioUrl: `https://audio.example.com/${index}.m4a`,
     }));
     const { container } = render(<PodcastClient episodes={episodes} />);
     const player = container.querySelector('audio');

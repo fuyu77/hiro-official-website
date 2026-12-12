@@ -1,28 +1,46 @@
-import { type Episode, episodeId } from './podcast';
+import Parser from 'rss-parser';
 
-interface AppleTrack {
-  trackId: number;
-  episodeUrl?: string;
-  trackTimeMillis?: number;
-  artworkUrl160?: string;
+const feedUrl = 'https://anchor.fm/s/112b29284/podcast/rss';
+const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' });
+
+interface PodcastItem {
+  itunes: { duration?: string; image?: string };
 }
 
-export async function getPodcastAudio(episodes: Episode[]) {
-  const response = await fetch(
-    'https://itunes.apple.com/lookup?id=1896752143&country=jp&entity=podcastEpisode&limit=200',
-    { next: { revalidate: 300 } },
+export async function getPodcastAudio() {
+  const response = await fetch(feedUrl, { next: { revalidate: 300 } });
+  if (!response.ok) throw new Error(`Podcast RSS: ${response.status}`);
+  const feed = await new Parser<unknown, PodcastItem>().parseString(
+    await response.text(),
   );
-  const { results }: { results: AppleTrack[] } = await response.json();
-  const byId = new Map(results.map((track) => [String(track.trackId), track]));
-  return episodes.map((episode) => {
-    const track = byId.get(episodeId(episode.appleUrl) ?? '');
-    return {
+  const episodes = new Map<string, AudioEpisode>();
+  for (const item of feed.items) {
+    if (!item.guid || !item.isoDate || !item.title || !item.enclosure?.url)
+      continue;
+    episodes.set(item.guid, {
+      id: item.guid,
+      title: item.title.replace(/^ヒロプレ\s*/, ''),
+      date: item.isoDate,
+      audioUrl: item.enclosure.url,
+      artwork: item.itunes?.image ?? feed.itunes?.image,
+      duration: (item.itunes?.duration ?? '0')
+        .split(':')
+        .reduce((seconds, part) => seconds * 60 + Number(part), 0),
+    });
+  }
+  return [...episodes.values()]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map((episode) => ({
       ...episode,
-      audioUrl: track?.episodeUrl,
-      artwork: track?.artworkUrl160,
-      duration: (track?.trackTimeMillis ?? 0) / 1000,
-    };
-  });
+      date: date.format(new Date(episode.date)),
+    }));
 }
 
-export type AudioEpisode = Awaited<ReturnType<typeof getPodcastAudio>>[number];
+export interface AudioEpisode {
+  id: string;
+  title: string;
+  date: string;
+  audioUrl: string;
+  artwork?: string;
+  duration: number;
+}
