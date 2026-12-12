@@ -1,6 +1,65 @@
-.siteTitle {
+.header {
+  width: min(100%, 960px);
+  margin: 0 auto 1rem;
+  padding: 0 1.5rem;
+  letter-spacing: 0.025em;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+.header a {
+  color: inherit;
+}
+.bar,
+.header nav {
   display: flex;
+  align-items: center;
   justify-content: center;
-  width: 100%;
-  letter-spacing: 0.02em;
+}
+.bar {
+  min-height: 4rem;
+}
+.bar button {
+  display: none;
+  width: 44px;
+  height: 44px;
+  color: inherit;
+}
+.header nav {
+  flex-wrap: wrap;
+  gap: 0 2rem;
+}
+.header nav a {
+  padding: 0.6rem 0.4rem;
+  border-bottom: 3px solid transparent;
+}
+.header nav a:hover,
+.header a[aria-current] {
+  border-color: var(--accent-color);
+}
+@media (max-width: 640px) {
+  .bar {
+    justify-content: space-between;
+  }
+  .bar button {
+    display: grid;
+    place-items: center;
+    margin-right: -0.6rem;
+  }
+  .header nav {
+    display: none;
+  }
+  .header nav.open {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 1rem;
+  }
+  .header nav a {
+    width: 100%;
+    text-align: center;
+    border: none;
+    padding: 0.85rem;
+    border-radius: 0.5rem;
+  }
+  .header a[aria-current] {
+    background: color-mix(in srgb, var(--accent-color) 45%, transparent);
+  }
 }

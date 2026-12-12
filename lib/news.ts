@@ -1,6 +1,7 @@
 import matter from '@11ty/gray-matter';
 import type { NewsByYear } from '../additional';
 import { fetchMicroCms } from './micro-cms';
+import { isLegacyPodcast } from './podcast';
 
 interface NewsResponse {
   contents: Array<{
@@ -17,13 +18,15 @@ interface FrontMatter {
 
 export const getSortedNewsData = async (): Promise<NewsByYear> => {
   const data: NewsResponse = await fetchMicroCms('news');
-  const allNewsData = data.contents.map((content) => {
-    const matterResult = matter(content.markdown);
-    return {
-      id: content.id,
-      ...(matterResult.data as FrontMatter),
-    };
-  });
+  const allNewsData = data.contents
+    .map((content) => {
+      const matterResult = matter(content.markdown);
+      return {
+        id: content.id,
+        ...(matterResult.data as FrontMatter),
+      };
+    })
+    .filter((post) => !isLegacyPodcast(post));
   allNewsData.sort((a, b) => {
     if (a.date < b.date) {
       return 1;

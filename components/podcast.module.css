@@ -1,0 +1,112 @@
+.page {
+  width: min(100% - 2rem, 42rem);
+  margin: 2rem auto 4rem;
+}
+.feature {
+  background: color-mix(in srgb, var(--accent-color) 23%, transparent);
+  padding: clamp(1rem, 4vw, 2rem);
+  border-radius: 1.25rem;
+  scroll-margin-top: 1rem;
+}
+.label,
+.links,
+.tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.label {
+  color: var(--header-color);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.feature h1 {
+  font: 600 clamp(1.4rem, 5vw, 1.9rem) / 1.5 serif;
+  letter-spacing: 0.04em;
+  margin: 0.6rem 0 1.25rem;
+}
+.feature iframe {
+  display: block;
+  width: 100%;
+  height: 175px;
+  border: none;
+  border-radius: 12px;
+}
+.feature p {
+  white-space: pre-wrap;
+  line-height: 1.9;
+  margin-top: 1rem;
+}
+.links {
+  margin-top: 1rem;
+  gap: 1.5rem;
+  font-size: 0.9rem;
+}
+.links a {
+  color: inherit;
+}
+.links a:hover {
+  text-decoration: underline;
+}
+.tools {
+  justify-content: space-between;
+  margin: 2rem 0 1rem;
+}
+.tools h2 {
+  font-weight: 600;
+}
+.tools input {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--bulma-border);
+  border-radius: 2rem;
+  width: 11rem;
+}
+.page button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  gap: 1.25rem;
+  width: 100%;
+  padding: 1rem 0.5rem;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  border-bottom: 1px solid var(--bulma-border);
+}
+.page time {
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+}
+.page button svg {
+  color: var(--header-color);
+}
+.page button:hover,
+.page button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent-color) 16%, transparent);
+}
+@media (max-width: 480px) {
+  .page {
+    width: calc(100% - 1rem);
+    margin-top: 1rem;
+  }
+  .feature {
+    padding: 1rem 0.5rem;
+  }
+  .tools {
+    padding: 0 0.5rem;
+  }
+  .page button {
+    grid-template-columns: 1fr auto;
+    gap: 0.3rem;
+  }
+  .page button svg {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
