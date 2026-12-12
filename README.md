@@ -13,3 +13,7 @@ Next.js + microCMS + Vercel の Jamstack な構成です。
 [Next.js + microCMS + Vercel で Jamstack なブログ付き個人サイトを作る](https://fuyu.hatenablog.com/entry/2021/01/12/193445)
 
 詳細は上のブログ記事に記載しています。
+
+## Profile と Contact の更新
+
+microCMS の「Site（Profile・Contact）」を開き、更新したいページの欄を編集して公開します。両方の欄が同時に公開されます。既存の接続先と Webhook を維持するため、エンドポイントは `profile` のままです。Profile 本文は `markdown`、Contact 本文は `contact` を使います。
