@@ -1,11 +1,14 @@
-import type { Metadata } from 'next';
 import BlogClient from '../../components/blog-client';
 import Layout from '../../components/layout';
 import { getSortedPostsData } from '../../lib/blog';
+import { blogDescription } from '../../lib/blog-description';
+import { pageMetadata } from '../../lib/metadata';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: '/blog',
+  description: blogDescription,
   title: 'Blog',
-};
+});
 
 export default async function BlogPage() {
   const allPostsData = await getSortedPostsData();

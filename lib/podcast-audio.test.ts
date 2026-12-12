@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { getPodcastAudio } from './podcast-audio';
+import { getPodcast } from './podcast-audio';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -23,7 +23,7 @@ it('RSSの全件をGUIDで重複排除し、先頭のヒロプレと空白だけ
     ${item(3, 'ヒロプレ　尚仁沢の天然水：「速い」水')}${item(1, '告知')}
   </channel></rss>`;
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(xml)));
-  const episodes = await getPodcastAudio();
+  const { episodes } = await getPodcast();
   expect(episodes).toHaveLength(201);
   expect(episodes.slice(-3).map((episode) => episode.title)).toEqual([
     '尚仁沢の天然水：「速い」水',

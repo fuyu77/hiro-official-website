@@ -1,20 +1,29 @@
-import type { Metadata } from 'next';
+import { cache } from 'react';
 import Layout from '../../components/layout';
 import PodcastClient from '../../components/podcast-client';
-import { getPodcastAudio } from '../../lib/podcast-audio';
+import { pageMetadata } from '../../lib/metadata';
+import { getPodcast } from '../../lib/podcast-audio';
 
-export const metadata: Metadata = {
-  title: 'Podcast｜榊原紘のプレゼン',
-  description:
-    '榊原紘のポッドキャスト「榊原紘のプレゼン」の配信一覧。各回をこのページで聴けます。',
-};
+const loadPodcast = cache(getPodcast);
+
+export async function generateMetadata() {
+  const { artwork } = await loadPodcast();
+  return pageMetadata({
+    path: '/podcast',
+    title: 'Podcast｜榊原紘のプレゼン',
+    description:
+      '榊原紘が、日々の気になることを語るポッドキャスト「榊原紘のプレゼン」。これまでの配信をまとめて聴けます。',
+    image: artwork,
+  });
+}
 
 export const revalidate = 300;
 
 export default async function PodcastPage() {
+  const { episodes } = await loadPodcast();
   return (
     <Layout activeTab="Podcast">
-      <PodcastClient episodes={await getPodcastAudio()} />
+      <PodcastClient episodes={episodes} />
     </Layout>
   );
 }

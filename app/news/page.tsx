@@ -1,11 +1,13 @@
-import type { Metadata } from 'next';
 import Layout from '../../components/layout';
 import NewsClient from '../../components/news-client';
+import { pageMetadata } from '../../lib/metadata';
 import { getSortedNewsData } from '../../lib/news';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: '/news',
+  description: '榊原紘の新刊、寄稿、作品掲載、イベント出演などの最新情報。',
   title: 'News',
-};
+});
 
 export default async function NewsPage() {
   const allNewsData = await getSortedNewsData();

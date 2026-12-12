@@ -7,7 +7,7 @@ interface PodcastItem {
   itunes: { duration?: string; image?: string };
 }
 
-export async function getPodcastAudio() {
+export async function getPodcast() {
   const response = await fetch(feedUrl, { next: { revalidate: 300 } });
   if (!response.ok) throw new Error(`Podcast RSS: ${response.status}`);
   const feed = await new Parser<unknown, PodcastItem>().parseString(
@@ -28,12 +28,15 @@ export async function getPodcastAudio() {
         .reduce((seconds, part) => seconds * 60 + Number(part), 0),
     });
   }
-  return [...episodes.values()]
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .map((episode) => ({
-      ...episode,
-      date: date.format(new Date(episode.date)),
-    }));
+  return {
+    artwork: feed.itunes?.image ?? feed.image?.url,
+    episodes: [...episodes.values()]
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .map((episode) => ({
+        ...episode,
+        date: date.format(new Date(episode.date)),
+      })),
+  };
 }
 
 export interface AudioEpisode {
