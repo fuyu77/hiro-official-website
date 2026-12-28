@@ -1,41 +1,94 @@
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getPodcast } from './podcast-audio';
 
-afterEach(() => vi.unstubAllGlobals());
-
-function item(id: number, title: string) {
+function item(
+  id: string,
+  title: string,
+  date = 'Sun, 27 Sep 2026 16:00:00 GMT',
+) {
   return `<item>
     <guid isPermaLink="false">${id}</guid>
     <title><![CDATA[${title}]]></title>
-    <pubDate>${new Date(Date.UTC(2026, 0, id, 16)).toUTCString()}</pubDate>
-    <enclosure url="https://example.com/${id}.m4a" type="audio/x-m4a" />
+    <pubDate>${date}</pubDate>
+    <enclosure url="https://audio.example.com/${id}.m4a" type="audio/x-m4a" />
     <itunes:duration>00:03:42</itunes:duration>
-    <itunes:image href="https://example.com/cover.jpg" />
   </item>`;
 }
 
-it('RSSの全件をGUIDで重複排除し、先頭のヒロプレと空白だけを除いて新しい順に並べる', async () => {
-  const items = Array.from({ length: 198 }, (_, i) => item(i + 4, '配信')).join(
-    '',
-  );
+function feed(...items: string[]) {
   const xml = `<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
-    ${item(1, '告知')}${item(2, 'ヒロプレ（準備）')}${items}
-    ${item(3, 'ヒロプレ　尚仁沢の天然水：「速い」水')}${item(1, '告知')}
+    <itunes:image href="https://audio.example.com/cover.jpg" />
+    ${items.join('')}
   </channel></rss>`;
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(xml)));
-  const { episodes } = await getPodcast();
-  expect(episodes).toHaveLength(201);
-  expect(episodes.slice(-3).map((episode) => episode.title)).toEqual([
-    '尚仁沢の天然水：「速い」水',
-    '（準備）',
-    '告知',
-  ]);
-  expect(episodes.at(-1)).toEqual({
-    id: '1',
-    title: '告知',
-    date: '2026-01-02',
-    duration: 222,
-    audioUrl: 'https://example.com/1.m4a',
-    artwork: 'https://example.com/cover.jpg',
+  vi.stubGlobal('fetch', async () => new Response(xml));
+}
+
+describe('getPodcast', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('RSSの配信日時を日本の日付に、再生時間を秒に換算し、画像のない回には番組画像を使う', async () => {
+    feed(item('golem', 'ヒロプレ　ゴーレム'));
+    const { episodes } = await getPodcast();
+    expect(episodes[0]).toEqual({
+      id: 'golem',
+      title: 'ゴーレム',
+      date: '2026-09-28',
+      duration: 222,
+      audioUrl: 'https://audio.example.com/golem.m4a',
+      artwork: 'https://audio.example.com/cover.jpg',
+    });
+  });
+
+  it('RSSに200回を超える配信があるときも全回を取り込む', async () => {
+    const archive = Array.from({ length: 201 }, (_, index) =>
+      item(
+        `letter-${index + 1}`,
+        `ヒロプレ お便り紹介 第${index + 1}回`,
+        new Date(Date.UTC(2026, 0, index + 1)).toUTCString(),
+      ),
+    );
+    feed(...archive);
+    const { episodes } = await getPodcast();
+    expect(episodes).toHaveLength(201);
+  });
+
+  it('同じGUIDの配信回は一度だけ取り込み、同じ日でも配信時刻の新しい順に並べる', async () => {
+    const earlier = item('golem', 'ヒロプレ ゴーレム');
+    feed(
+      earlier,
+      item(
+        'water',
+        'ヒロプレ 尚仁沢の天然水：「速い」水',
+        'Sun, 27 Sep 2026 18:00:00 GMT',
+      ),
+      earlier,
+    );
+    const { episodes } = await getPodcast();
+    expect(episodes.map((episode) => episode.id)).toEqual(['water', 'golem']);
+  });
+
+  it('タイトルの先頭にある「ヒロプレ」と直後の空白だけを取り除く', async () => {
+    feed(
+      item('intro', 'ヒロプレ（準備）'),
+      item(
+        'letter',
+        'お便り募集：ヒロプレについて',
+        'Sat, 26 Sep 2026 16:00:00 GMT',
+      ),
+    );
+    const { episodes } = await getPodcast();
+    expect(episodes.map((episode) => episode.title)).toEqual([
+      '（準備）',
+      'お便り募集：ヒロプレについて',
+    ]);
+  });
+
+  it('音声のない配信回が混ざっていても、再生できる回を取り込む', async () => {
+    feed(
+      `<item><guid>notice</guid><title>次回配信のお知らせ</title><pubDate>Sun, 27 Sep 2026 16:00:00 GMT</pubDate></item>`,
+      item('golem', 'ヒロプレ ゴーレム'),
+    );
+    const { episodes } = await getPodcast();
+    expect(episodes.map((episode) => episode.title)).toEqual(['ゴーレム']);
   });
 });
