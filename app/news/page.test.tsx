@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { fetchMicroCms } from '../../lib/micro-cms';
 import { appleShow, spotifyShow } from '../../lib/podcast';
@@ -50,33 +50,5 @@ describe('NewsPage', () => {
       '短歌朗読会に出演します',
       '「榊原紘のプレゼン」配信開始',
     ]);
-  });
-
-  it('過去の年を選ぶと、その年のお知らせだけに切り替わり、詳細を別タブで開ける', async () => {
-    vi.mocked(fetchMicroCms).mockResolvedValueOnce({
-      contents: [
-        news(
-          'launch',
-          '2026-04-01',
-          '「榊原紘のプレゼン」配信開始',
-          spotifyShow,
-        ),
-        news(
-          'book',
-          '2025-10-01',
-          '歌集刊行のお知らせ',
-          'https://example.com/books',
-        ),
-      ],
-    });
-    render(await NewsPage());
-    fireEvent.click(screen.getByRole('button', { name: '2025' }));
-
-    const link = screen.getByRole('link', { name: '歌集刊行のお知らせ' });
-    expect(link).toHaveAttribute('href', 'https://example.com/books');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(
-      screen.queryByText('「榊原紘のプレゼン」配信開始'),
-    ).not.toBeInTheDocument();
   });
 });

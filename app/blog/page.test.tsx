@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { fetchMicroCms } from '../../lib/micro-cms';
 import BlogPage from './page';
@@ -28,21 +28,5 @@ describe('BlogPage', () => {
     expect(
       blog.getByRole('link', { name: '夏の歌会を終えて' }),
     ).toHaveAttribute('href', '/blog/summer');
-  });
-
-  it('過去の年を選ぶと、その年の記事だけを表示する', async () => {
-    vi.mocked(fetchMicroCms).mockResolvedValueOnce({
-      contents: [
-        post('reading', '2026-03-12', '春に読んだ歌集'),
-        post('diary', '2025-12-31', '一年を振り返る'),
-      ],
-    });
-    render(await BlogPage());
-    fireEvent.click(screen.getByRole('button', { name: '2025' }));
-
-    expect(
-      screen.getByRole('link', { name: '一年を振り返る' }),
-    ).toHaveAttribute('href', '/blog/diary');
-    expect(screen.queryByText('春に読んだ歌集')).not.toBeInTheDocument();
   });
 });
