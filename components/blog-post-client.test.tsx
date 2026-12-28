@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import BlogPostClient from './blog-post-client';
 
@@ -21,8 +27,10 @@ describe('BlogPostClient', () => {
   beforeEach(() => {
     vi.stubGlobal(
       'SpeechSynthesisUtterance',
-      class {
-        constructor(readonly text: string) {}
+      class extends EventTarget {
+        constructor(readonly text: string) {
+          super();
+        }
       },
     );
     const speech = {
@@ -90,6 +98,19 @@ describe('BlogPostClient', () => {
     expect(
       screen.getByRole('button', { name: '停止する' }),
     ).toBeInTheDocument();
+  });
+
+  it('本文を読み終えると「音読する」に戻り、もう一度音読できる', () => {
+    openPost();
+    click('音読する');
+    const utterance = vi.mocked(speechSynthesis.speak).mock.calls[0][0];
+    Object.assign(speechSynthesis, { speaking: false });
+    act(() => {
+      utterance.dispatchEvent(new Event('end'));
+    });
+
+    click('音読する');
+    expect(speechSynthesis.speak).toHaveBeenCalledTimes(2);
   });
 
   it('音読中に記事を離れると読み上げを終了する', () => {

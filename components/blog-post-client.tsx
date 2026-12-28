@@ -43,6 +43,7 @@ export default function BlogPostClient({
 
     if (!speechSynthesis.speaking) {
       const utterance = new SpeechSynthesisUtterance(text);
+      utterance.addEventListener('end', () => setSpeechButtonText('音読する'));
       speechSynthesis.speak(utterance);
       setSpeechButtonText('停止する');
     } else if (speechSynthesis.paused) {
